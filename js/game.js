@@ -298,12 +298,27 @@ function draw() {
     - The primary recursive update loop.
 */
 
-function gameLoop() {
-    if (gameState.playing && !gameState.paused) {
-        movePlayer();
-        moveEnemies();
-        moveBorderMarble();
+// Movement is per update, so updates run at a fixed rate no matter how fast
+// the display refreshes. Raise UPDATES_PER_SECOND to speed the game up.
+const UPDATES_PER_SECOND = 90;
+const STEP_MS = 1000 / UPDATES_PER_SECOND;
+let lastFrame = null;
+let pending = 0;
+
+function gameLoop(now) {
+    if (lastFrame === null) lastFrame = now;
+    pending += Math.min(now - lastFrame, 250); // cap so a background tab doesn't fast-forward
+    lastFrame = now;
+
+    while (pending >= STEP_MS) {
+        if (gameState.playing && !gameState.paused) {
+            movePlayer();
+            moveEnemies();
+            moveBorderMarble();
+        }
+        pending -= STEP_MS;
     }
+
     draw();
     requestAnimationFrame(gameLoop);
 }
@@ -311,5 +326,5 @@ function gameLoop() {
 // Initial game loop
 if (canvas) {
     initGrid();
-    gameLoop();
+    requestAnimationFrame(gameLoop);
 }
