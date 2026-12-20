@@ -16,6 +16,13 @@ document.addEventListener("keydown", e => {
     if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key))
         e.preventDefault();
 
+    // A turned board is drawn rotated clockwise, so screen directions map to game directions
+    const turnedKeys = { ArrowDown: "right", ArrowLeft: "down", ArrowRight: "up", ArrowUp: "left" };
+    if (boardTurned.matches && turnedKeys[e.key]) {
+        player.requestedDir = turnedKeys[e.key];
+        return;
+    }
+
     if (e.key === "ArrowUp")
         player.requestedDir = "up";
 
@@ -300,7 +307,7 @@ function draw() {
 
 // Movement is per update, so updates run at a fixed rate no matter how fast
 // the display refreshes. Raise UPDATES_PER_SECOND to speed the game up.
-const UPDATES_PER_SECOND = 90;
+const UPDATES_PER_SECOND = 80;
 const STEP_MS = 1000 / UPDATES_PER_SECOND;
 let lastFrame = null;
 let pending = 0;
